@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIG-Log Fleet</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <form id="f-login" class="login-box">
+      <h1>SIG-Log Fleet</h1>
+      <p>Entre com seu e-mail e senha</p>
+      <label>E-mail<input name="email" type="email" required autocomplete="username" placeholder="admin@siglog.com"></label>
+      <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+      <button type="submit">Entrar</button>
+      <p id="login-erro" class="login-erro" role="alert" hidden></p>
+      <p class="dica">Demonstração: admin@siglog.com ou operador@siglog.com, senha 123456</p>
+    </form>
+  </div>
+
+  <aside class="side">
+    <h1>SIG-Log Fleet</h1>
+    <p class="sub">Frota, modais e roteirização</p>
+    <nav id="nav">
+      <button data-view="painel" class="on">Painel da frota</button>
+      <button data-view="rota">Planejar rota</button>
+      <button data-view="viagens">Viagens</button>
+      <button data-view="manutencao">Manutenções</button>
+    </nav>
+    <div class="usuario">
+      <p id="usuario-info"></p>
+      <button id="btn-sair" type="button">Sair</button>
+    </div>
+    <p id="modo" class="modo">Verificando API…</p>
+  </aside>
+
+  <main>
+    <p id="aviso" class="aviso" role="status" hidden></p>
+
+    <section id="painel" class="view">
+      <header>
+        <h2>Painel da frota</h2>
+        <div class="filtros">
+          <select id="f-modal" aria-label="Filtrar por modal">
+            <option value="">Todos os modais</option>
+            <option>RODOVIARIO</option><option>AEREO</option><option>MARITIMO</option><option>FERROVIARIO</option>
+          </select>
+          <select id="f-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option>DISPONIVEL</option><option>EM_VIAGEM</option><option>MANUTENCAO</option><option>INATIVO</option>
+          </select>
+        </div>
+      </header>
+      <div id="resumo" class="resumo"></div>
+      <table>
+        <thead><tr><th>Identificação</th><th>Modal</th><th>Capacidade</th><th>Status</th></tr></thead>
+        <tbody id="t-veiculos"></tbody>
+      </table>
+      <h3 class="so-admin">Cadastrar veículo</h3>
+      <form id="f-veiculo" class="form so-admin">
+        <label>Identificação<input name="identificacao" required placeholder="ABC1D23"></label>
+        <label>Modal
+          <select name="modal"><option>RODOVIARIO</option><option>AEREO</option><option>MARITIMO</option><option>FERROVIARIO</option></select>
+        </label>
+        <label>Capacidade (kg)<input name="capacidade_kg" type="number" min="1" step="any" required></label>
+        <button type="submit">Cadastrar veículo</button>
+      </form>
+    </section>
+
+    <section id="rota" class="view" hidden>
+      <h2>Planejar rota</h2>
+      <form id="f-rota" class="form">
+        <label>Origem<input name="origem" required placeholder="Recife-PE"></label>
+        <label>Destino<input name="destino" required placeholder="Salvador-BA"></label>
+        <label>Modal
+          <select name="modal"><option>RODOVIARIO</option><option>AEREO</option><option>MARITIMO</option><option>FERROVIARIO</option></select>
+        </label>
+        <label>Pedido (opcional)<input name="pedido_id" placeholder="ID do pedido"></label>
+        <button type="submit">Planejar rota</button>
+      </form>
+      <h3>Rotas planejadas nesta sessão</h3>
+      <table>
+        <thead><tr><th>Origem</th><th>Destino</th><th>Modal</th><th>Status</th><th></th></tr></thead>
+        <tbody id="t-rotas"></tbody>
+      </table>
+    </section>
+
+    <section id="viagens" class="view" hidden>
+      <h2>Viagens</h2>
+      <form id="f-viagem" class="form">
+        <label>Rota<select name="rota_id" id="s-rota" required></select></label>
+        <label>Veículo<select name="veiculo_id" id="s-veiculo" required></select></label>
+        <button type="submit">Criar viagem</button>
+      </form>
+      <table>
+        <thead><tr><th>Rota</th><th>Veículo</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="t-viagens"></tbody>
+      </table>
+    </section>
+
+    <section id="manutencao" class="view" hidden>
+      <h2>Manutenções</h2>
+      <form id="f-manut" class="form">
+        <label>Veículo<select name="veiculo_id" id="s-manut" required></select></label>
+        <label>Tipo
+          <select name="tipo"><option>PREVENTIVA</option><option>CORRETIVA</option></select>
+        </label>
+        <label>Descrição<input name="descricao" placeholder="Troca de freios"></label>
+        <button type="submit">Abrir manutenção</button>
+      </form>
+      <table>
+        <thead><tr><th>Veículo</th><th>Tipo</th><th>Status</th><th></th></tr></thead>
+        <tbody id="t-manut"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

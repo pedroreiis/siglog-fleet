@@ -1,0 +1,247 @@
+openapi: 3.0.3
+info:
+  title: SIG-Log Fleet API
+  description: Gestão de Frota, Modais & Roteirização (Squad 02)
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Autenticar usuário (retorna JWT e perfil)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string, format: email }
+                senha: { type: string }
+            example: { email: admin@siglog.com, senha: '123456' }
+      responses:
+        '200':
+          description: Autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  perfil: { type: string, enum: [ADMIN, OPERADOR] }
+                  nome: { type: string }
+        '401': { $ref: '#/components/responses/Error' }
+  /vehicles:
+    get:
+      summary: Listar veículos
+      parameters:
+        - { name: modal, in: query, schema: { $ref: '#/components/schemas/Modal' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/VehicleStatus' } }
+      responses:
+        '200':
+          description: Lista de veículos
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
+    post:
+      summary: Cadastrar veículo (somente ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VehicleCreate' }
+            example: { identificacao: ABC1D23, modal: RODOVIARIO, capacidade_kg: 12000 }
+      responses:
+        '201': { description: Criado, content: { application/json: { schema: { $ref: '#/components/schemas/Vehicle' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /vehicles/{id}:
+    get:
+      summary: Consultar veículo
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Veículo, content: { application/json: { schema: { $ref: '#/components/schemas/Vehicle' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /vehicles/{id}/status:
+    patch:
+      summary: Alterar status do veículo
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties: { status: { $ref: '#/components/schemas/VehicleStatus' } }
+      responses:
+        '200': { description: Atualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Vehicle' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /routes:
+    post:
+      summary: Planejar rota
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteCreate' }
+            example: { pedido_id: 3f8b2c1e-0000-4000-8000-000000000001, origem: Recife-PE, destino: Salvador-BA, modal: RODOVIARIO }
+      responses:
+        '201': { description: Rota planejada, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /routes/{id}:
+    get:
+      summary: Consultar rota
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Rota, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /trips:
+    get:
+      summary: Listar viagens
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Trip' } } } } }
+    post:
+      summary: Criar viagem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rota_id, veiculo_id]
+              properties:
+                rota_id: { type: string, format: uuid }
+                veiculo_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Criada, content: { application/json: { schema: { $ref: '#/components/schemas/Trip' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /trips/{id}:
+    get:
+      summary: Consultar viagem
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Viagem, content: { application/json: { schema: { $ref: '#/components/schemas/Trip' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /trips/{id}/start:
+    post:
+      summary: Iniciar viagem (publica ViagemIniciada)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Iniciada, content: { application/json: { schema: { $ref: '#/components/schemas/Trip' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /trips/{id}/complete:
+    post:
+      summary: Concluir viagem (publica ViagemConcluida)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Concluída, content: { application/json: { schema: { $ref: '#/components/schemas/Trip' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /maintenance:
+    post:
+      summary: Abrir manutenção (publica VeiculoIndisponivel)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [veiculo_id, tipo]
+              properties:
+                veiculo_id: { type: string, format: uuid }
+                tipo: { type: string, enum: [PREVENTIVA, CORRETIVA] }
+                descricao: { type: string }
+      responses:
+        '201': { description: Aberta, content: { application/json: { schema: { $ref: '#/components/schemas/Maintenance' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /maintenance/{id}/close:
+    post:
+      summary: Encerrar manutenção
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Encerrada, content: { application/json: { schema: { $ref: '#/components/schemas/Maintenance' } } } }
+  /health:
+    get:
+      summary: Saúde do serviço
+      security: []
+      responses:
+        '200': { description: OK }
+  /metrics:
+    get:
+      summary: Métricas Prometheus
+      security: []
+      responses:
+        '200': { description: Texto no formato Prometheus }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Erro
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: VEICULO_INDISPONIVEL, message: O veículo está em manutenção, timestamp: '2026-12-05T10:00:00Z' }
+  schemas:
+    Modal: { type: string, enum: [RODOVIARIO, AEREO, MARITIMO, FERROVIARIO] }
+    VehicleStatus: { type: string, enum: [DISPONIVEL, EM_VIAGEM, MANUTENCAO, INATIVO] }
+    VehicleCreate:
+      type: object
+      required: [identificacao, modal, capacidade_kg]
+      properties:
+        identificacao: { type: string }
+        modal: { $ref: '#/components/schemas/Modal' }
+        capacidade_kg: { type: number }
+    Vehicle:
+      allOf:
+        - $ref: '#/components/schemas/VehicleCreate'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            status: { $ref: '#/components/schemas/VehicleStatus' }
+    RouteCreate:
+      type: object
+      required: [origem, destino, modal]
+      properties:
+        pedido_id: { type: string, format: uuid }
+        origem: { type: string }
+        destino: { type: string }
+        modal: { $ref: '#/components/schemas/Modal' }
+    Route:
+      allOf:
+        - $ref: '#/components/schemas/RouteCreate'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            distancia_km: { type: number }
+            status: { type: string, enum: [PENDENTE, PLANEJADA, CANCELADA] }
+    Trip:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        rota_id: { type: string, format: uuid }
+        veiculo_id: { type: string, format: uuid }
+        motorista_id: { type: string, format: uuid, nullable: true }
+        status: { type: string, enum: [AGENDADA, EM_ANDAMENTO, CONCLUIDA, CANCELADA] }
+        iniciada_em: { type: string, format: date-time, nullable: true }
+        concluida_em: { type: string, format: date-time, nullable: true }
+    Maintenance:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        veiculo_id: { type: string, format: uuid }
+        tipo: { type: string, enum: [PREVENTIVA, CORRETIVA] }
+        status: { type: string, enum: [ABERTA, ENCERRADA] }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+        timestamp: { type: string, format: date-time }
