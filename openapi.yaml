@@ -83,6 +83,14 @@ paths:
         '200': { description: Atualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Vehicle' } } } }
         '409': { $ref: '#/components/responses/Error' }
   /routes:
+    get:
+      summary: Listar rotas
+      responses:
+        '200':
+          description: Lista de rotas
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Route' } }
     post:
       summary: Planejar rota
       requestBody:
@@ -143,6 +151,14 @@ paths:
         '200': { description: Concluída, content: { application/json: { schema: { $ref: '#/components/schemas/Trip' } } } }
         '409': { $ref: '#/components/responses/Error' }
   /maintenance:
+    get:
+      summary: Listar manutenções
+      responses:
+        '200':
+          description: Lista de manutenções
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Maintenance' } }
     post:
       summary: Abrir manutenção (publica VeiculoIndisponivel)
       requestBody:

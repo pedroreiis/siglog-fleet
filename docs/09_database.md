@@ -11,6 +11,21 @@ erDiagram
 ```
 
 ## Script inicial
+
+Além das tabelas do domínio, o serviço possui `usuarios` para autenticação local:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE usuarios (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), nome VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE, senha_hash VARCHAR(255) NOT NULL,
+  perfil VARCHAR(10) NOT NULL CHECK (perfil IN ('ADMIN','OPERADOR')),
+  ativo BOOLEAN NOT NULL DEFAULT true, criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+```
+
+O seed dos usuários de demonstração e o script completo de inicialização estão em [`../banco de dados/init.sql`](<../banco de dados/init.sql>). A senha inicial de ambos é `123456` e é armazenada como hash bcrypt via `crypt` do PostgreSQL.
+
 ```sql
 CREATE TABLE veiculos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -10,6 +10,7 @@ O contrato completo está em [`../openapi.yaml`](../openapi.yaml). Regra da plat
 | GET | `/vehicles/{id}` | Consultar veículo | UC02 |
 | PATCH | `/vehicles/{id}/status` | Alterar status | UC02 |
 | POST | `/routes` | Planejar rota | UC03 |
+| GET | `/routes` | Listar rotas | UC03 |
 | GET | `/routes/{id}` | Consultar rota | UC03 |
 | POST | `/trips` | Criar viagem | UC04 |
 | GET | `/trips` | Listar viagens | UC04 |
@@ -17,6 +18,7 @@ O contrato completo está em [`../openapi.yaml`](../openapi.yaml). Regra da plat
 | POST | `/trips/{id}/start` | Iniciar viagem | UC05 |
 | POST | `/trips/{id}/complete` | Concluir viagem | UC06 |
 | POST | `/maintenance` | Abrir manutenção | UC07 |
+| GET | `/maintenance` | Listar manutenções | UC07 |
 | POST | `/maintenance/{id}/close` | Encerrar manutenção | UC08 |
 | POST | `/auth/login` | Autenticar e obter JWT com o perfil | — |
 | GET | `/health` | Saúde do serviço | — |

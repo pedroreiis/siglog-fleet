@@ -1,0 +1,62 @@
+services:
+  api:
+    build: ../backend
+    ports: ["8000:8000"]
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: siglog_fleet
+      DB_USER: fleet
+      DB_PASSWORD: fleet
+      JWT_SECRET: local-development-secret-change-me
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      CORS_ORIGINS: http://127.0.0.1:5500,http://localhost:5500
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_started }
+  consumer:
+    build: ../backend
+    command: ["python", "-m", "scripts.consumer"]
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: siglog_fleet
+      DB_USER: fleet
+      DB_PASSWORD: fleet
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_started }
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: siglog_fleet
+      POSTGRES_USER: fleet
+      POSTGRES_PASSWORD: fleet
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../banco de dados/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fleet -d siglog_fleet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports: ["9090:9090"]
+    volumes: ["./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [api]
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    volumes: ["./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    depends_on: [prometheus]
+  jaeger:
+    image: jaegertracing/all-in-one:1.65
+    ports: ["16686:16686", "4317:4317"]
+volumes:
+  pgdata:
