@@ -9,14 +9,17 @@
 | Segredos (senha do banco, chave JWT, RabbitMQ) | Crítica | Variáveis de ambiente, nunca versionados |
 
 ## 2. Autenticação
-JWT assinado (HS256 no projeto acadêmico), expiração curta, enviado em `Authorization: Bearer`.
+Login por e-mail e senha em `POST /auth/login`, que devolve um JWT assinado (HS256 no projeto acadêmico) com expiração curta, enviado depois em `Authorization: Bearer`.
 
 ## 3. Autorização por perfil
+O sistema usa dois perfis, definidos no login e enviados no JWT (`perfil`):
+
 | Perfil | Permissões |
 |--------|-----------|
-| ADMIN | Tudo |
-| DESPACHANTE | Rotas e viagens; leitura de veículos |
-| OPERADOR | Manutenção e status de veículos; leitura |
+| ADMIN | Tudo, inclusive cadastrar veículos |
+| OPERADOR | Planejar rotas, gerenciar viagens e manutenções, alterar status e consultar a frota; **não cadastra veículos** |
+
+Requisição sem token recebe `401`; token válido sem permissão recebe `403`.
 
 ## 4. Proteção das APIs
 - Validação de entrada com schemas (Pydantic) e consultas parametrizadas (sem SQL concatenado).
@@ -36,7 +39,7 @@ JWT assinado (HS256 no projeto acadêmico), expiração curta, enviado em `Autho
 ## 6. Ameaças consideradas (resumo)
 | Ameaça | Mitigação |
 |--------|-----------|
-| Acesso não autorizado | JWT + perfis |
+| Acesso não autorizado | JWT + perfis (ADMIN e OPERADOR) |
 | Injeção SQL | ORM/consultas parametrizadas |
 | Evento forjado na fila | Credenciais RabbitMQ por serviço, validação do envelope |
 | Vazamento de segredos | Variáveis de ambiente e GitHub Secrets |
