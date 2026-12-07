@@ -5,7 +5,6 @@ Cada eventId é gravado antes da ação para garantir idempotência.
 """
 import json
 import os
-import sys
 import pika
 from src.db import transaction
 

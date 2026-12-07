@@ -4,6 +4,7 @@ import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Literal
 
 import bcrypt
@@ -75,6 +76,7 @@ def jsonable(value):
     if isinstance(value, dict): return {k: jsonable(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)): return [jsonable(v) for v in value]
     if isinstance(value, (datetime, uuid.UUID)): return str(value)
+    if isinstance(value, Decimal): return float(value)
     return value
 
 

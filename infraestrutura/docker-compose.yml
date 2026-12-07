@@ -17,6 +17,7 @@ services:
   consumer:
     build: ../backend
     command: ["python", "-m", "scripts.consumer"]
+    restart: unless-stopped
     environment:
       DB_HOST: db
       DB_PORT: 5432
